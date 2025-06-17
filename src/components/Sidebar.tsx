@@ -30,19 +30,19 @@ const Sidebar = ({ currentView, onViewChange }: SidebarProps) => {
 
   return (
     <div className={cn(
-      "bg-slate-900 text-white transition-all duration-300 flex flex-col",
+      "bg-slate-900 dark:bg-slate-950 text-white transition-all duration-300 flex flex-col border-r border-slate-700 dark:border-slate-800",
       isCollapsed ? "w-16" : "w-64"
     )}>
-      <div className="p-4 border-b border-slate-700">
+      <div className="p-4 border-b border-slate-700 dark:border-slate-800">
         <div className="flex items-center justify-between">
           {!isCollapsed && (
-            <h1 className="text-xl font-bold text-blue-400">LaborWatch</h1>
+            <h1 className="text-xl font-bold text-blue-400 dark:text-blue-300">LaborWatch</h1>
           )}
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="text-white hover:bg-slate-700"
+            className="text-white hover:bg-slate-700 dark:hover:bg-slate-800"
           >
             {isCollapsed ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
           </Button>
@@ -58,8 +58,8 @@ const Sidebar = ({ currentView, onViewChange }: SidebarProps) => {
                 className={cn(
                   "w-full justify-start text-left",
                   currentView === item.id 
-                    ? "bg-blue-600 text-white hover:bg-blue-700" 
-                    : "text-gray-300 hover:bg-slate-700 hover:text-white",
+                    ? "bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800" 
+                    : "text-gray-300 hover:bg-slate-700 hover:text-white dark:text-gray-400 dark:hover:bg-slate-800",
                   isCollapsed && "justify-center px-2"
                 )}
                 onClick={() => onViewChange(item.id)}
@@ -72,8 +72,8 @@ const Sidebar = ({ currentView, onViewChange }: SidebarProps) => {
         </ul>
       </nav>
       
-      <div className="p-4 border-t border-slate-700">
-        <div className={cn("text-xs text-gray-400", isCollapsed && "text-center")}>
+      <div className="p-4 border-t border-slate-700 dark:border-slate-800">
+        <div className={cn("text-xs text-gray-400 dark:text-gray-500", isCollapsed && "text-center")}>
           {!isCollapsed ? "Labor Monitoring System" : "LMS"}
         </div>
       </div>

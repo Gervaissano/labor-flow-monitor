@@ -8,6 +8,7 @@ import FloorPlan from "@/components/FloorPlan";
 import Analytics from "@/components/Analytics";
 import Reports from "@/components/Reports";
 import { SidebarProvider } from "@/components/ui/sidebar";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 
 const Index = () => {
   const [currentView, setCurrentView] = useState("dashboard");
@@ -30,15 +31,17 @@ const Index = () => {
   };
 
   return (
-    <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-gray-50">
-        <Sidebar currentView={currentView} onViewChange={setCurrentView} />
-        <main className="flex-1 overflow-hidden">
-          {renderCurrentView()}
-        </main>
-        <Toaster />
-      </div>
-    </SidebarProvider>
+    <ThemeProvider>
+      <SidebarProvider>
+        <div className="min-h-screen flex w-full bg-gray-50 dark:bg-gray-900">
+          <Sidebar currentView={currentView} onViewChange={setCurrentView} />
+          <main className="flex-1 overflow-hidden">
+            {renderCurrentView()}
+          </main>
+          <Toaster />
+        </div>
+      </SidebarProvider>
+    </ThemeProvider>
   );
 };
 
