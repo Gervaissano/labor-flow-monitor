@@ -9,24 +9,52 @@ import {
   BarChart3, 
   FileText,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  LogOut,
+  User
 } from "lucide-react";
+
+interface User {
+  id: string;
+  email: string;
+  role: 'admin' | 'supervisor' | 'viewer';
+  logout?: () => void;
+}
+
+interface RolePermissions {
+  canViewDashboard: boolean;
+  canViewSettings: boolean;
+  canViewFloorPlan: boolean;
+  canViewAnalytics: boolean;
+  canViewReports: boolean;
+}
 
 interface SidebarProps {
   currentView: string;
   onViewChange: (view: string) => void;
+  user: User;
+  permissions: RolePermissions;
 }
 
-const Sidebar = ({ currentView, onViewChange }: SidebarProps) => {
+const Sidebar = ({ currentView, onViewChange, user, permissions }: SidebarProps) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   const menuItems = [
-    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { id: "floorplan", label: "Floor Plan", icon: MapPin },
-    { id: "analytics", label: "Analytics", icon: BarChart3 },
-    { id: "reports", label: "Reports", icon: FileText },
-    { id: "settings", label: "Settings", icon: Settings },
-  ];
+    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, permission: permissions.canViewDashboard },
+    { id: "floorplan", label: "Floor Plan", icon: MapPin, permission: permissions.canViewFloorPlan },
+    { id: "analytics", label: "Analytics", icon: BarChart3, permission: permissions.canViewAnalytics },
+    { id: "reports", label: "Reports", icon: FileText, permission: permissions.canViewReports },
+    { id: "settings", label: "Settings", icon: Settings, permission: permissions.canViewSettings },
+  ].filter(item => item.permission);
+
+  const getRoleBadgeColor = (role: string) => {
+    switch (role) {
+      case 'admin': return 'bg-red-500 text-white';
+      case 'supervisor': return 'bg-blue-500 text-white';
+      case 'viewer': return 'bg-green-500 text-white';
+      default: return 'bg-gray-500 text-white';
+    }
+  };
 
   return (
     <div className={cn(
@@ -72,7 +100,33 @@ const Sidebar = ({ currentView, onViewChange }: SidebarProps) => {
         </ul>
       </nav>
       
-      <div className="p-4 border-t border-slate-700 dark:border-slate-800">
+      <div className="p-4 border-t border-slate-700 dark:border-slate-800 space-y-3">
+        {!isCollapsed && (
+          <div className="flex items-center space-x-3">
+            <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
+              <User size={16} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-white truncate">{user.email}</p>
+              <span className={cn("text-xs px-2 py-1 rounded", getRoleBadgeColor(user.role))}>
+                {user.role.toUpperCase()}
+              </span>
+            </div>
+          </div>
+        )}
+        
+        <Button
+          variant="ghost"
+          className={cn(
+            "w-full text-gray-300 hover:bg-slate-700 hover:text-white",
+            isCollapsed ? "justify-center px-2" : "justify-start"
+          )}
+          onClick={user.logout}
+        >
+          <LogOut size={20} />
+          {!isCollapsed && <span className="ml-3">Logout</span>}
+        </Button>
+        
         <div className={cn("text-xs text-gray-400 dark:text-gray-500", isCollapsed && "text-center")}>
           {!isCollapsed ? "Labor Monitoring System" : "LMS"}
         </div>

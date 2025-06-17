@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,62 +10,38 @@ import { Badge } from "@/components/ui/badge";
 import { Camera, Settings as SettingsIcon, Users, Bell, Shield, Moon, Sun } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useRoleAccess } from "@/hooks/useRoleAccess";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { 
+  cameraSettingsSchema, 
+  sensorSettingsSchema, 
+  alertSettingsSchema, 
+  systemSettingsSchema,
+  userSchema,
+  type CameraSettings,
+  type SensorSettings,
+  type AlertSettings,
+  type SystemSettings,
+  type UserData
+} from "@/lib/schemas";
 
-interface UserType {
-  id: number;
-  name: string;
+interface User {
+  id: string;
   email: string;
-  role: string;
-  active: boolean;
+  role: 'admin' | 'supervisor' | 'viewer';
 }
 
-interface AlertSettingsType {
-  idleThreshold: number;
-  emailAlerts: boolean;
-  smsAlerts: boolean;
-  productivityThreshold: number;
+interface SettingsProps {
+  user: User;
 }
 
-interface CameraSettingsType {
-  rtspUrl: string;
-  username: string;
-  password: string;
-  resolution: string;
-  motionDetection: boolean;
-  faceRecognition: boolean;
-  activityAnalysis: boolean;
-}
-
-interface SensorSettingsType {
-  networkIp: string;
-  port: string;
-  protocol: string;
-  collectionInterval: number;
-  dataRetention: number;
-  autoCalibration: boolean;
-}
-
-interface SystemSettingsType {
-  timezone: string;
-  language: string;
-  twoFactor: boolean;
-  auditLog: boolean;
-}
-
-const Settings = () => {
+const Settings = ({ user }: SettingsProps) => {
   const { theme, toggleTheme } = useTheme();
   const { toast } = useToast();
+  const permissions = useRoleAccess(user);
 
   // Load settings from localStorage or use defaults
-  const [users, setUsers] = useState<UserType[]>(() => {
-    const saved = localStorage.getItem('users');
-    return saved ? JSON.parse(saved) : [
-      { id: 1, name: "Admin User", email: "admin@company.com", role: "admin", active: true },
-      { id: 2, name: "John Supervisor", email: "john@company.com", role: "supervisor", active: true },
-      { id: 3, name: "Jane Viewer", email: "jane@company.com", role: "viewer", active: false },
-    ];
-  });
-
   const [alertSettings, setAlertSettings] = useState<AlertSettingsType>(() => {
     const saved = localStorage.getItem('alertSettings');
     return saved ? JSON.parse(saved) : {
@@ -112,6 +87,60 @@ const Settings = () => {
     };
   });
 
+  const cameraForm = useForm<CameraSettings>({
+    resolver: zodResolver(cameraSettingsSchema),
+    defaultValues: {
+      rtspUrl: '',
+      username: '',
+      password: '',
+      resolution: '1080p',
+      motionDetection: true,
+      faceRecognition: false,
+      activityAnalysis: true,
+    },
+  });
+
+  const sensorForm = useForm<SensorSettings>({
+    resolver: zodResolver(sensorSettingsSchema),
+    defaultValues: {
+      networkIp: '',
+      port: '8080',
+      protocol: 'mqtt',
+      collectionInterval: 60,
+      dataRetention: 30,
+      autoCalibration: true,
+    },
+  });
+
+  const alertForm = useForm<AlertSettings>({
+    resolver: zodResolver(alertSettingsSchema),
+    defaultValues: {
+      idleThreshold: 30,
+      emailAlerts: true,
+      smsAlerts: false,
+      productivityThreshold: 70,
+    },
+  });
+
+  const systemForm = useForm<SystemSettings>({
+    resolver: zodResolver(systemSettingsSchema),
+    defaultValues: {
+      timezone: 'utc',
+      language: 'en',
+      twoFactor: false,
+      auditLog: true,
+    },
+  });
+
+  const [users, setUsers] = useState<UserData[]>(() => {
+    const saved = localStorage.getItem('users');
+    return saved ? JSON.parse(saved) : [
+      { id: 1, name: "Admin User", email: "admin@company.com", role: "admin", active: true },
+      { id: 2, name: "John Supervisor", email: "john@company.com", role: "supervisor", active: true },
+      { id: 3, name: "Jane Viewer", email: "jane@company.com", role: "viewer", active: false },
+    ];
+  });
+
   // Save to localStorage whenever settings change
   useEffect(() => {
     localStorage.setItem('users', JSON.stringify(users));
@@ -134,6 +163,15 @@ const Settings = () => {
   }, [systemSettings]);
 
   const handleSaveSettings = () => {
+    if (!permissions.canEditSettings) {
+      toast({
+        title: "Access Denied",
+        description: "You don't have permission to edit settings",
+        variant: "destructive",
+      });
+      return;
+    }
+
     toast({
       title: "Settings Saved",
       description: "Your configuration has been updated successfully",
@@ -141,7 +179,16 @@ const Settings = () => {
   };
 
   const handleAddUser = () => {
-    const newUser: UserType = {
+    if (!permissions.canManageUsers) {
+      toast({
+        title: "Access Denied",
+        description: "You don't have permission to manage users",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const newUser: UserData = {
       id: Math.max(...users.map(u => u.id)) + 1,
       name: "New User",
       email: "newuser@company.com",
@@ -156,10 +203,31 @@ const Settings = () => {
   };
 
   const toggleUserActive = (userId: number) => {
+    if (!permissions.canManageUsers) {
+      toast({
+        title: "Access Denied",
+        description: "You don't have permission to manage users",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setUsers(users.map(user => 
       user.id === userId ? { ...user, active: !user.active } : user
     ));
   };
+
+  if (!permissions.canViewSettings) {
+    return (
+      <div className="p-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+        <div className="text-center">
+          <Shield className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Access Denied</h1>
+          <p className="text-gray-600 dark:text-gray-400">You don't have permission to view settings.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 space-y-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
@@ -174,9 +242,11 @@ const Settings = () => {
           >
             {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
           </Button>
-          <Button onClick={handleSaveSettings} className="bg-blue-600 hover:bg-blue-700">
-            Save Changes
-          </Button>
+          {permissions.canEditSettings && (
+            <Button onClick={handleSaveSettings} className="bg-blue-600 hover:bg-blue-700">
+              Save Changes
+            </Button>
+          )}
         </div>
       </div>
 
@@ -198,6 +268,13 @@ const Settings = () => {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
+              {!permissions.canManageCameras && (
+                <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4 mb-4">
+                  <p className="text-yellow-800 dark:text-yellow-200">
+                    You have read-only access to camera settings.
+                  </p>
+                </div>
+              )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <Label>Camera Connection Settings</Label>
@@ -206,19 +283,22 @@ const Settings = () => {
                       placeholder="RTSP Server URL" 
                       value={cameraSettings.rtspUrl}
                       onChange={(e) => setCameraSettings({...cameraSettings, rtspUrl: e.target.value})}
+                      disabled={!permissions.canManageCameras}
                     />
                     <Input 
                       placeholder="Username" 
                       value={cameraSettings.username}
                       onChange={(e) => setCameraSettings({...cameraSettings, username: e.target.value})}
+                      disabled={!permissions.canManageCameras}
                     />
                     <Input 
                       placeholder="Password" 
                       type="password" 
                       value={cameraSettings.password}
                       onChange={(e) => setCameraSettings({...cameraSettings, password: e.target.value})}
+                      disabled={!permissions.canManageCameras}
                     />
-                    <Select value={cameraSettings.resolution} onValueChange={(value) => setCameraSettings({...cameraSettings, resolution: value})}>
+                    <Select value={cameraSettings.resolution} onValueChange={(value) => setCameraSettings({...cameraSettings, resolution: value})} disabled={!permissions.canManageCameras}>
                       <SelectTrigger>
                         <SelectValue placeholder="Resolution" />
                       </SelectTrigger>
@@ -239,6 +319,7 @@ const Settings = () => {
                         id="motion-detection" 
                         checked={cameraSettings.motionDetection}
                         onCheckedChange={(checked) => setCameraSettings({...cameraSettings, motionDetection: checked})}
+                        disabled={!permissions.canManageCameras}
                       />
                     </div>
                     <div className="flex items-center justify-between">
@@ -247,6 +328,7 @@ const Settings = () => {
                         id="face-recognition" 
                         checked={cameraSettings.faceRecognition}
                         onCheckedChange={(checked) => setCameraSettings({...cameraSettings, faceRecognition: checked})}
+                        disabled={!permissions.canManageCameras}
                       />
                     </div>
                     <div className="flex items-center justify-between">
@@ -255,6 +337,7 @@ const Settings = () => {
                         id="activity-analysis" 
                         checked={cameraSettings.activityAnalysis}
                         onCheckedChange={(checked) => setCameraSettings({...cameraSettings, activityAnalysis: checked})}
+                        disabled={!permissions.canManageCameras}
                       />
                     </div>
                   </div>
@@ -336,9 +419,11 @@ const Settings = () => {
                 <Users size={20} />
                 User Management
               </CardTitle>
-              <Button onClick={handleAddUser} className="ml-auto">
-                Add User
-              </Button>
+              {permissions.canManageUsers && (
+                <Button onClick={handleAddUser} className="ml-auto">
+                  Add User
+                </Button>
+              )}
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
@@ -362,6 +447,7 @@ const Settings = () => {
                       <Switch 
                         checked={user.active} 
                         onCheckedChange={() => toggleUserActive(user.id)}
+                        disabled={!permissions.canManageUsers}
                       />
                     </div>
                   </div>
