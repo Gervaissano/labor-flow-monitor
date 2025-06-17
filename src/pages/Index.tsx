@@ -1,13 +1,44 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+
+import { useState } from "react";
+import { Toaster } from "@/components/ui/toaster";
+import Sidebar from "@/components/Sidebar";
+import Dashboard from "@/components/Dashboard";
+import Settings from "@/components/Settings";
+import FloorPlan from "@/components/FloorPlan";
+import Analytics from "@/components/Analytics";
+import Reports from "@/components/Reports";
+import { SidebarProvider } from "@/components/ui/sidebar";
 
 const Index = () => {
+  const [currentView, setCurrentView] = useState("dashboard");
+
+  const renderCurrentView = () => {
+    switch (currentView) {
+      case "dashboard":
+        return <Dashboard />;
+      case "settings":
+        return <Settings />;
+      case "floorplan":
+        return <FloorPlan />;
+      case "analytics":
+        return <Analytics />;
+      case "reports":
+        return <Reports />;
+      default:
+        return <Dashboard />;
+    }
+  };
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
+    <SidebarProvider>
+      <div className="min-h-screen flex w-full bg-gray-50">
+        <Sidebar currentView={currentView} onViewChange={setCurrentView} />
+        <main className="flex-1 overflow-hidden">
+          {renderCurrentView()}
+        </main>
+        <Toaster />
       </div>
-    </div>
+    </SidebarProvider>
   );
 };
 
