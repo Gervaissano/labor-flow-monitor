@@ -11,7 +11,17 @@ import { FileText, Download, Calendar as CalendarIcon, Clock, Users, TrendingUp,
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 
-const Reports = () => {
+interface User {
+  id: string;
+  email: string;
+  role: 'admin' | 'supervisor' | 'viewer';
+}
+
+interface ReportsProps {
+  user: User;
+}
+
+const Reports = ({ user }: ReportsProps) => {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [reportType, setReportType] = useState("daily");
   const { toast } = useToast();

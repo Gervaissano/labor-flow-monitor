@@ -32,6 +32,7 @@ interface User {
   id: string;
   email: string;
   role: 'admin' | 'supervisor' | 'viewer';
+  logout?: () => void;
 }
 
 interface AuthWrapperProps {

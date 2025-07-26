@@ -6,7 +6,17 @@ import { Progress } from "@/components/ui/progress";
 import { Camera, Settings, Download, AlertTriangle, Plus, Play, Pause } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-const Dashboard = () => {
+interface User {
+  id: string;
+  email: string;
+  role: 'admin' | 'supervisor' | 'viewer';
+}
+
+interface DashboardProps {
+  user: User;
+}
+
+const Dashboard = ({ user }: DashboardProps) => {
   const [laborers, setLaborers] = useState([
     { id: 1, name: "John Smith", status: "active", station: "Assembly Line A", productivity: 87, lastActivity: new Date() },
     { id: 2, name: "Maria Garcia", status: "idle", station: "Quality Control", productivity: 72, lastActivity: new Date(Date.now() - 15 * 60000) },

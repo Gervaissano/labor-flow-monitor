@@ -6,7 +6,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line, AreaChart, Area } from "recharts";
 import { TrendingUp, TrendingDown, Users, Clock, Activity, Download } from "lucide-react";
 
-const Analytics = () => {
+interface User {
+  id: string;
+  email: string;
+  role: 'admin' | 'supervisor' | 'viewer';
+}
+
+interface AnalyticsProps {
+  user: User;
+}
+
+const Analytics = ({ user }: AnalyticsProps) => {
   const productivityData = [
     { name: "Mon", productivity: 85, efficiency: 78 },
     { name: "Tue", productivity: 92, efficiency: 85 },

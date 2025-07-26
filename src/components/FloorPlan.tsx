@@ -8,6 +8,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Camera, Settings, Upload, Save, Edit, Plus, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
+interface User {
+  id: string;
+  email: string;
+  role: 'admin' | 'supervisor' | 'viewer';
+}
+
 interface FloorItem {
   id: string;
   type: "camera" | "sensor";
@@ -21,7 +27,11 @@ interface FloorItem {
   };
 }
 
-const FloorPlan = () => {
+interface FloorPlanProps {
+  user: User;
+}
+
+const FloorPlan = ({ user }: FloorPlanProps) => {
   const [floorItems, setFloorItems] = useState<FloorItem[]>([
     { id: "1", type: "camera", x: 100, y: 150, label: "Camera 1", metadata: { id: "CAM001", location: "Assembly Line A", status: "online" } },
     { id: "2", type: "sensor", x: 300, y: 200, label: "Temp Sensor", metadata: { id: "TEMP01", location: "Assembly Line A", status: "normal" } },

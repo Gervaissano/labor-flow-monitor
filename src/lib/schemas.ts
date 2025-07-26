@@ -46,6 +46,7 @@ export const systemSettingsSchema = z.object({
 
 // User validation
 export const userSchema = z.object({
+  id: z.number(),
   name: z.string().min(2, 'Name must be at least 2 characters').max(50, 'Name too long'),
   email: z.string().email('Invalid email address'),
   role: z.enum(['admin', 'supervisor', 'viewer']),
