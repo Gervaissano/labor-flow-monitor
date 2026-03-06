@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import Sidebar from "@/components/Sidebar";
@@ -8,18 +7,12 @@ import FloorPlan from "@/components/FloorPlan";
 import Analytics from "@/components/Analytics";
 import Reports from "@/components/Reports";
 import AuthWrapper from "@/components/auth/AuthWrapper";
+import { AuthProvider, type AppUser } from "@/contexts/AuthContext";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { useRoleAccess } from "@/hooks/useRoleAccess";
 
-interface User {
-  id: string;
-  email: string;
-  role: 'admin' | 'supervisor' | 'viewer';
-  logout?: () => void;
-}
-
-const AppContent = ({ user }: { user: User }) => {
+const AppContent = ({ user }: { user: AppUser & { logout: () => void } }) => {
   const [currentView, setCurrentView] = useState("dashboard");
   const permissions = useRoleAccess(user);
 
@@ -61,9 +54,11 @@ const AppContent = ({ user }: { user: User }) => {
 const Index = () => {
   return (
     <ThemeProvider>
-      <AuthWrapper>
-        {(user) => <AppContent user={user} />}
-      </AuthWrapper>
+      <AuthProvider>
+        <AuthWrapper>
+          {(user) => <AppContent user={user} />}
+        </AuthWrapper>
+      </AuthProvider>
     </ThemeProvider>
   );
 };
