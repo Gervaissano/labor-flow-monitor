@@ -11,6 +11,7 @@ import { AuthProvider, type AppUser } from "@/contexts/AuthContext";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { useRoleAccess } from "@/hooks/useRoleAccess";
+import Chatbot from "@/components/Chatbot";
 
 const AppContent = ({ user }: { user: AppUser & { logout: () => void } }) => {
   const [currentView, setCurrentView] = useState("dashboard");
@@ -46,6 +47,7 @@ const AppContent = ({ user }: { user: AppUser & { logout: () => void } }) => {
           {renderCurrentView()}
         </main>
         <Toaster />
+        <Chatbot />
       </div>
     </SidebarProvider>
   );
