@@ -1,8 +1,9 @@
-import { useState, useRef, useEffect } from "react";
-import { MessageCircle, X, Send, Loader2 } from "lucide-react";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { MessageCircle, X, Send, Loader2, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -13,17 +14,47 @@ export default function Chatbot() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [ttsEnabled, setTtsEnabled] = useState(true);
+  const [speaking, setSpeaking] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const lastSpokenRef = useRef("");
   const { toast } = useToast();
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  // Stop speech when closing chat
+  useEffect(() => {
+    if (!open) {
+      window.speechSynthesis?.cancel();
+      setSpeaking(false);
+    }
+  }, [open]);
+
+  const speak = useCallback((text: string) => {
+    if (!ttsEnabled || !window.speechSynthesis || !text) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 1;
+    utterance.pitch = 1;
+    utterance.onstart = () => setSpeaking(true);
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
+    window.speechSynthesis.speak(utterance);
+  }, [ttsEnabled]);
+
+  const stopSpeaking = useCallback(() => {
+    window.speechSynthesis?.cancel();
+    setSpeaking(false);
+  }, []);
+
   const send = async () => {
     const text = input.trim();
     if (!text || loading) return;
     setInput("");
+    lastSpokenRef.current = "";
 
     const userMsg: Msg = { role: "user", content: text };
     setMessages((prev) => [...prev, userMsg]);
@@ -90,6 +121,11 @@ export default function Chatbot() {
           }
         }
       }
+
+      // Speak the full response after streaming completes
+      if (assistantSoFar && ttsEnabled) {
+        speak(assistantSoFar);
+      }
     } catch (e: any) {
       toast({ title: "AI Error", description: e.message, variant: "destructive" });
     } finally {
@@ -103,23 +139,54 @@ export default function Chatbot() {
       <Button
         onClick={() => setOpen(!open)}
         className={cn(
-          "fixed bottom-6 right-6 z-50 rounded-full w-14 h-14 shadow-lg p-0",
-          "bg-blue-600 hover:bg-blue-700 text-white"
+          "fixed z-50 rounded-full shadow-lg p-0",
+          "bg-primary hover:bg-primary/90 text-primary-foreground",
+          isMobile ? "bottom-4 right-4 w-12 h-12" : "bottom-6 right-6 w-14 h-14"
         )}
       >
-        {open ? <X size={24} /> : <MessageCircle size={24} />}
+        {open ? <X size={isMobile ? 20 : 24} /> : <MessageCircle size={isMobile ? 20 : 24} />}
       </Button>
 
       {/* Chat window */}
       {open && (
-        <div className="fixed bottom-24 right-6 z-50 w-[380px] max-h-[520px] flex flex-col rounded-2xl border border-border bg-background shadow-2xl overflow-hidden">
+        <div
+          className={cn(
+            "fixed z-50 flex flex-col bg-background shadow-2xl overflow-hidden border border-border",
+            isMobile
+              ? "inset-0 rounded-none"
+              : "bottom-24 right-6 w-[380px] max-h-[520px] rounded-2xl"
+          )}
+        >
           {/* Header */}
-          <div className="px-4 py-3 bg-blue-600 text-white font-semibold text-sm flex items-center gap-2">
-            <MessageCircle size={18} /> LaborWatch AI Assistant
+          <div className="px-4 py-3 bg-primary text-primary-foreground font-semibold text-sm flex items-center gap-2 shrink-0">
+            <MessageCircle size={18} />
+            <span className="flex-1">LaborWatch AI Assistant</span>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 text-primary-foreground hover:bg-primary-foreground/20"
+              onClick={() => {
+                if (speaking) stopSpeaking();
+                setTtsEnabled(!ttsEnabled);
+              }}
+              title={ttsEnabled ? "Disable voice" : "Enable voice"}
+            >
+              {ttsEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+            </Button>
+            {isMobile && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 text-primary-foreground hover:bg-primary-foreground/20"
+                onClick={() => setOpen(false)}
+              >
+                <X size={16} />
+              </Button>
+            )}
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 min-h-[300px]">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 min-h-0">
             {messages.length === 0 && (
               <p className="text-muted-foreground text-sm text-center mt-8">
                 Ask me anything about the monitoring system!
@@ -129,9 +196,9 @@ export default function Chatbot() {
               <div key={i} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
                 <div
                   className={cn(
-                    "max-w-[80%] rounded-xl px-3 py-2 text-sm whitespace-pre-wrap",
+                    "max-w-[85%] rounded-xl px-3 py-2 text-sm whitespace-pre-wrap",
                     m.role === "user"
-                      ? "bg-blue-600 text-white"
+                      ? "bg-primary text-primary-foreground"
                       : "bg-muted text-foreground"
                   )}
                 >
@@ -149,10 +216,17 @@ export default function Chatbot() {
             <div ref={bottomRef} />
           </div>
 
+          {/* Speaking indicator */}
+          {speaking && (
+            <div className="px-4 py-1 text-xs text-muted-foreground flex items-center gap-1 border-t border-border">
+              <Volume2 size={12} className="animate-pulse" /> Speaking…
+            </div>
+          )}
+
           {/* Input */}
           <form
             onSubmit={(e) => { e.preventDefault(); send(); }}
-            className="flex items-center gap-2 p-3 border-t border-border"
+            className="flex items-center gap-2 p-3 border-t border-border shrink-0"
           >
             <input
               value={input}
@@ -161,7 +235,7 @@ export default function Chatbot() {
               className="flex-1 bg-muted rounded-lg px-3 py-2 text-sm outline-none text-foreground placeholder:text-muted-foreground"
               disabled={loading}
             />
-            <Button type="submit" size="icon" disabled={loading || !input.trim()} className="bg-blue-600 hover:bg-blue-700 h-9 w-9">
+            <Button type="submit" size="icon" disabled={loading || !input.trim()} className="bg-primary hover:bg-primary/90 h-9 w-9">
               <Send size={16} />
             </Button>
           </form>
