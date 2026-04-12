@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Camera, Settings, Download, AlertTriangle, Plus, Play, Pause } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useRoleAccess } from "@/hooks/useRoleAccess";
 
 interface User {
   id: string;
@@ -17,6 +18,7 @@ interface DashboardProps {
 }
 
 const Dashboard = ({ user }: DashboardProps) => {
+  const permissions = useRoleAccess(user);
   const [laborers, setLaborers] = useState([
     { id: 1, name: "John Smith", status: "active", station: "Assembly Line A", productivity: 87, lastActivity: new Date() },
     { id: 2, name: "Maria Garcia", status: "idle", station: "Quality Control", productivity: 72, lastActivity: new Date(Date.now() - 15 * 60000) },
@@ -179,18 +181,24 @@ const Dashboard = ({ user }: DashboardProps) => {
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Labor Monitoring Dashboard</h1>
         <div className="flex gap-2">
-          <Button onClick={handleAddCamera} className="bg-blue-600 hover:bg-blue-700">
-            <Plus size={16} className="mr-2" />
-            Add Camera
-          </Button>
-          <Button onClick={handleAddSensor} className="bg-green-600 hover:bg-green-700">
-            <Plus size={16} className="mr-2" />
-            Add Sensor
-          </Button>
-          <Button onClick={handleDownloadReport} variant="outline">
-            <Download size={16} className="mr-2" />
-            Download Report
-          </Button>
+          {permissions.canManageCameras && (
+            <Button onClick={handleAddCamera} className="bg-blue-600 hover:bg-blue-700">
+              <Plus size={16} className="mr-2" />
+              Add Camera
+            </Button>
+          )}
+          {permissions.canManageSensors && (
+            <Button onClick={handleAddSensor} className="bg-green-600 hover:bg-green-700">
+              <Plus size={16} className="mr-2" />
+              Add Sensor
+            </Button>
+          )}
+          {permissions.canExportReports && (
+            <Button onClick={handleDownloadReport} variant="outline">
+              <Download size={16} className="mr-2" />
+              Download Report
+            </Button>
+          )}
         </div>
       </div>
 
@@ -310,7 +318,7 @@ const Dashboard = ({ user }: DashboardProps) => {
                           Motion
                         </div>
                       )}
-                      {camera.status === "online" && (
+                      {permissions.canManageCameras && camera.status === "online" && (
                         <Button
                           size="sm"
                           variant="ghost"

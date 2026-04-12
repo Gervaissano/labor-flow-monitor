@@ -10,6 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { FileText, Download, Calendar as CalendarIcon, Clock, Users, TrendingUp, AlertTriangle } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
+import { useRoleAccess } from "@/hooks/useRoleAccess";
 
 interface User {
   id: string;
@@ -22,6 +23,7 @@ interface ReportsProps {
 }
 
 const Reports = ({ user }: ReportsProps) => {
+  const permissions = useRoleAccess(user);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [reportType, setReportType] = useState("daily");
   const { toast } = useToast();
@@ -101,82 +103,88 @@ const Reports = ({ user }: ReportsProps) => {
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold text-gray-900">Reports & Analytics</h1>
         <div className="flex gap-2">
-          <Button onClick={exportData} variant="outline">
-            <Download size={16} className="mr-2" />
-            Export Data
-          </Button>
-          <Button onClick={generateReport} className="bg-blue-600 hover:bg-blue-700">
-            <FileText size={16} className="mr-2" />
-            Generate Report
-          </Button>
+          {permissions.canExportReports && (
+            <Button onClick={exportData} variant="outline">
+              <Download size={16} className="mr-2" />
+              Export Data
+            </Button>
+          )}
+          {permissions.canEditSettings && (
+            <Button onClick={generateReport} className="bg-blue-600 hover:bg-blue-700">
+              <FileText size={16} className="mr-2" />
+              Generate Report
+            </Button>
+          )}
         </div>
       </div>
 
-      {/* Report Generation */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <FileText size={20} />
-            Generate New Report
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div>
-              <label className="text-sm font-medium mb-2 block">Report Type</label>
-              <Select value={reportType} onValueChange={setReportType}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="daily">Daily Report</SelectItem>
-                  <SelectItem value="weekly">Weekly Report</SelectItem>
-                  <SelectItem value="monthly">Monthly Report</SelectItem>
-                  <SelectItem value="custom">Custom Range</SelectItem>
-                </SelectContent>
-              </Select>
+      {/* Report Generation - Admin/Supervisor only */}
+      {permissions.canEditSettings && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <FileText size={20} />
+              Generate New Report
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div>
+                <label className="text-sm font-medium mb-2 block">Report Type</label>
+                <Select value={reportType} onValueChange={setReportType}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="daily">Daily Report</SelectItem>
+                    <SelectItem value="weekly">Weekly Report</SelectItem>
+                    <SelectItem value="monthly">Monthly Report</SelectItem>
+                    <SelectItem value="custom">Custom Range</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-2 block">Date Range</label>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button variant="outline" className="w-full justify-start text-left font-normal">
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {selectedDate ? format(selectedDate, "PPP") : "Pick a date"}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={selectedDate}
+                      onSelect={setSelectedDate}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+              <div>
+                <label className="text-sm font-medium mb-2 block">Include Sections</label>
+                <Select defaultValue="all">
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Sections</SelectItem>
+                    <SelectItem value="attendance">Attendance Only</SelectItem>
+                    <SelectItem value="productivity">Productivity Only</SelectItem>
+                    <SelectItem value="incidents">Incidents Only</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex items-end">
+                <Button onClick={generateReport} className="w-full bg-green-600 hover:bg-green-700">
+                  Generate
+                </Button>
+              </div>
             </div>
-            <div>
-              <label className="text-sm font-medium mb-2 block">Date Range</label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="outline" className="w-full justify-start text-left font-normal">
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {selectedDate ? format(selectedDate, "PPP") : "Pick a date"}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={selectedDate}
-                    onSelect={setSelectedDate}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-            <div>
-              <label className="text-sm font-medium mb-2 block">Include Sections</label>
-              <Select defaultValue="all">
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Sections</SelectItem>
-                  <SelectItem value="attendance">Attendance Only</SelectItem>
-                  <SelectItem value="productivity">Productivity Only</SelectItem>
-                  <SelectItem value="incidents">Incidents Only</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="flex items-end">
-              <Button onClick={generateReport} className="w-full bg-green-600 hover:bg-green-700">
-                Generate
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Generated Reports */}
