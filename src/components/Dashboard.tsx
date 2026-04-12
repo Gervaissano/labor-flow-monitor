@@ -19,6 +19,7 @@ interface DashboardProps {
 
 const Dashboard = ({ user }: DashboardProps) => {
   const permissions = useRoleAccess(user);
+  const [laborers, setLaborers] = useState([
     { id: 1, name: "John Smith", status: "active", station: "Assembly Line A", productivity: 87, lastActivity: new Date() },
     { id: 2, name: "Maria Garcia", status: "idle", station: "Quality Control", productivity: 72, lastActivity: new Date(Date.now() - 15 * 60000) },
     { id: 3, name: "David Kim", status: "active", station: "Packaging", productivity: 94, lastActivity: new Date() },
