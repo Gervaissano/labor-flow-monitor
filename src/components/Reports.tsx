@@ -10,6 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { FileText, Download, Calendar as CalendarIcon, Clock, Users, TrendingUp, AlertTriangle } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
+import { useRoleAccess } from "@/hooks/useRoleAccess";
 
 interface User {
   id: string;
@@ -22,6 +23,7 @@ interface ReportsProps {
 }
 
 const Reports = ({ user }: ReportsProps) => {
+  const permissions = useRoleAccess(user);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [reportType, setReportType] = useState("daily");
   const { toast } = useToast();
@@ -101,14 +103,18 @@ const Reports = ({ user }: ReportsProps) => {
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold text-gray-900">Reports & Analytics</h1>
         <div className="flex gap-2">
-          <Button onClick={exportData} variant="outline">
-            <Download size={16} className="mr-2" />
-            Export Data
-          </Button>
-          <Button onClick={generateReport} className="bg-blue-600 hover:bg-blue-700">
-            <FileText size={16} className="mr-2" />
-            Generate Report
-          </Button>
+          {permissions.canExportReports && (
+            <Button onClick={exportData} variant="outline">
+              <Download size={16} className="mr-2" />
+              Export Data
+            </Button>
+          )}
+          {permissions.canEditSettings && (
+            <Button onClick={generateReport} className="bg-blue-600 hover:bg-blue-700">
+              <FileText size={16} className="mr-2" />
+              Generate Report
+            </Button>
+          )}
         </div>
       </div>
 

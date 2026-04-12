@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line, AreaChart, Area } from "recharts";
 import { TrendingUp, TrendingDown, Users, Clock, Activity, Download } from "lucide-react";
+import { useRoleAccess } from "@/hooks/useRoleAccess";
 
 interface User {
   id: string;
@@ -17,6 +18,7 @@ interface AnalyticsProps {
 }
 
 const Analytics = ({ user }: AnalyticsProps) => {
+  const permissions = useRoleAccess(user);
   const productivityData = [
     { name: "Mon", productivity: 85, efficiency: 78 },
     { name: "Tue", productivity: 92, efficiency: 85 },
@@ -68,10 +70,12 @@ const Analytics = ({ user }: AnalyticsProps) => {
               <SelectItem value="90days">Last 90 Days</SelectItem>
             </SelectContent>
           </Select>
-          <Button variant="outline">
-            <Download size={16} className="mr-2" />
-            Export Report
-          </Button>
+          {permissions.canExportReports && (
+            <Button variant="outline">
+              <Download size={16} className="mr-2" />
+              Export Report
+            </Button>
+          )}
         </div>
       </div>
 

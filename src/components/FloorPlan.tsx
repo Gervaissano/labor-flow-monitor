@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Camera, Settings, Upload, Save, Edit, Plus, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useRoleAccess } from "@/hooks/useRoleAccess";
 
 interface User {
   id: string;
@@ -32,6 +33,7 @@ interface FloorPlanProps {
 }
 
 const FloorPlan = ({ user }: FloorPlanProps) => {
+  const permissions = useRoleAccess(user);
   const [floorItems, setFloorItems] = useState<FloorItem[]>([
     { id: "1", type: "camera", x: 100, y: 150, label: "Camera 1", metadata: { id: "CAM001", location: "Assembly Line A", status: "online" } },
     { id: "2", type: "sensor", x: 300, y: 200, label: "Temp Sensor", metadata: { id: "TEMP01", location: "Assembly Line A", status: "normal" } },
@@ -125,21 +127,25 @@ const FloorPlan = ({ user }: FloorPlanProps) => {
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold text-gray-900">Floor Plan Editor</h1>
         <div className="flex gap-2">
-          <Button onClick={uploadFloorPlan} variant="outline">
-            <Upload size={16} className="mr-2" />
-            Upload Plan
-          </Button>
-          <Button 
-            onClick={() => setIsEditMode(!isEditMode)} 
-            variant={isEditMode ? "default" : "outline"}
-          >
-            <Edit size={16} className="mr-2" />
-            {isEditMode ? "Exit Edit" : "Edit Mode"}
-          </Button>
-          <Button onClick={saveFloorPlan} className="bg-blue-600 hover:bg-blue-700">
-            <Save size={16} className="mr-2" />
-            Save Plan
-          </Button>
+          {permissions.canEditFloorPlan && (
+            <>
+              <Button onClick={uploadFloorPlan} variant="outline">
+                <Upload size={16} className="mr-2" />
+                Upload Plan
+              </Button>
+              <Button 
+                onClick={() => setIsEditMode(!isEditMode)} 
+                variant={isEditMode ? "default" : "outline"}
+              >
+                <Edit size={16} className="mr-2" />
+                {isEditMode ? "Exit Edit" : "Edit Mode"}
+              </Button>
+              <Button onClick={saveFloorPlan} className="bg-blue-600 hover:bg-blue-700">
+                <Save size={16} className="mr-2" />
+                Save Plan
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
@@ -178,11 +184,17 @@ const FloorPlan = ({ user }: FloorPlanProps) => {
                 {!isEditMode && (
                   <div className="absolute inset-0 bg-black bg-opacity-20 flex items-center justify-center">
                     <div className="bg-white p-4 rounded-lg shadow-lg text-center">
-                      <p className="text-gray-600 mb-2">Enable Edit Mode to modify the floor plan</p>
-                      <Button onClick={() => setIsEditMode(true)}>
-                        <Edit size={16} className="mr-2" />
-                        Enable Edit Mode
-                      </Button>
+                      {permissions.canEditFloorPlan ? (
+                        <>
+                          <p className="text-gray-600 mb-2">Enable Edit Mode to modify the floor plan</p>
+                          <Button onClick={() => setIsEditMode(true)}>
+                            <Edit size={16} className="mr-2" />
+                            Enable Edit Mode
+                          </Button>
+                        </>
+                      ) : (
+                        <p className="text-gray-600">View-only mode. Contact an admin to make changes.</p>
+                      )}
                     </div>
                   </div>
                 )}
@@ -192,29 +204,31 @@ const FloorPlan = ({ user }: FloorPlanProps) => {
         </div>
 
         <div className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Add Items</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <Button 
-                onClick={() => addItem("camera")} 
-                className="w-full bg-blue-600 hover:bg-blue-700"
-                disabled={!isEditMode}
-              >
-                <Plus size={16} className="mr-2" />
-                Add Camera
-              </Button>
-              <Button 
-                onClick={() => addItem("sensor")} 
-                className="w-full bg-green-600 hover:bg-green-700"
-                disabled={!isEditMode}
-              >
-                <Plus size={16} className="mr-2" />
-                Add Sensor
-              </Button>
-            </CardContent>
-          </Card>
+          {permissions.canEditFloorPlan && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Add Items</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <Button 
+                  onClick={() => addItem("camera")} 
+                  className="w-full bg-blue-600 hover:bg-blue-700"
+                  disabled={!isEditMode}
+                >
+                  <Plus size={16} className="mr-2" />
+                  Add Camera
+                </Button>
+                <Button 
+                  onClick={() => addItem("sensor")} 
+                  className="w-full bg-green-600 hover:bg-green-700"
+                  disabled={!isEditMode}
+                >
+                  <Plus size={16} className="mr-2" />
+                  Add Sensor
+                </Button>
+              </CardContent>
+            </Card>
+          )}
 
           <Card>
             <CardHeader>
