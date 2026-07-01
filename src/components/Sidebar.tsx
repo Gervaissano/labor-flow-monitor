@@ -14,6 +14,7 @@ import {
   LogOut,
   User,
   Menu,
+  type LucideIcon,
 } from "lucide-react";
 
 interface User {
