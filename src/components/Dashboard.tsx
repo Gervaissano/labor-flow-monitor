@@ -177,32 +177,33 @@ const Dashboard = ({ user }: DashboardProps) => {
   const avgProductivity = Math.round(laborers.reduce((acc, l) => acc + l.productivity, 0) / laborers.length);
 
   return (
-    <div className="p-6 space-y-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
-      <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Labor Monitoring Dashboard</h1>
-        <div className="flex gap-2">
+    <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Labor Monitoring Dashboard</h1>
+        <div className="flex flex-wrap gap-2">
           {permissions.canManageCameras && (
-            <Button onClick={handleAddCamera} className="bg-blue-600 hover:bg-blue-700">
-              <Plus size={16} className="mr-2" />
-              Add Camera
+            <Button onClick={handleAddCamera} size="sm" className="bg-blue-600 hover:bg-blue-700">
+              <Plus size={16} className="mr-1 sm:mr-2" />
+              <span className="hidden xs:inline">Add </span>Camera
             </Button>
           )}
           {permissions.canManageSensors && (
-            <Button onClick={handleAddSensor} className="bg-green-600 hover:bg-green-700">
-              <Plus size={16} className="mr-2" />
-              Add Sensor
+            <Button onClick={handleAddSensor} size="sm" className="bg-green-600 hover:bg-green-700">
+              <Plus size={16} className="mr-1 sm:mr-2" />
+              <span className="hidden xs:inline">Add </span>Sensor
             </Button>
           )}
           {permissions.canExportReports && (
-            <Button onClick={handleDownloadReport} variant="outline">
-              <Download size={16} className="mr-2" />
-              Download Report
+            <Button onClick={handleDownloadReport} size="sm" variant="outline">
+              <Download size={16} className="mr-1 sm:mr-2" />
+              <span className="hidden xs:inline">Download </span>Report
             </Button>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-400">Active Workers</CardTitle>
