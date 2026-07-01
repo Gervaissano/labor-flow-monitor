@@ -99,19 +99,19 @@ const Reports = ({ user }: ReportsProps) => {
   };
 
   return (
-    <div className="p-6 space-y-6 bg-gray-50 min-h-screen">
-      <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold text-gray-900">Reports & Analytics</h1>
-        <div className="flex gap-2">
+    <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Reports & Analytics</h1>
+        <div className="flex flex-wrap gap-2">
           {permissions.canExportReports && (
-            <Button onClick={exportData} variant="outline">
-              <Download size={16} className="mr-2" />
+            <Button onClick={exportData} size="sm" variant="outline">
+              <Download size={16} className="mr-1 sm:mr-2" />
               Export Data
             </Button>
           )}
           {permissions.canEditSettings && (
-            <Button onClick={generateReport} className="bg-blue-600 hover:bg-blue-700">
-              <FileText size={16} className="mr-2" />
+            <Button onClick={generateReport} size="sm" className="bg-blue-600 hover:bg-blue-700">
+              <FileText size={16} className="mr-1 sm:mr-2" />
               Generate Report
             </Button>
           )}

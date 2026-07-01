@@ -43,7 +43,7 @@ const AppContent = ({ user }: { user: AppUser & { logout: () => void } }) => {
           user={user}
           permissions={permissions}
         />
-        <main className="flex-1 overflow-hidden">
+        <main className="flex-1 min-w-0 overflow-x-hidden overflow-y-auto pt-14 md:pt-0">
           {renderCurrentView()}
         </main>
         <Toaster />
