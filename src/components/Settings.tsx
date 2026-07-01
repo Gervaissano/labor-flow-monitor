@@ -55,20 +55,20 @@ const Settings = ({ user }: SettingsProps) => {
   }
 
   return (
-    <div className="p-6 space-y-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
-      <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">System Settings</h1>
+    <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">System Settings</h1>
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="icon"
             onClick={toggleTheme}
-            className="w-9 h-9"
+            className="w-9 h-9 shrink-0"
           >
             {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
           </Button>
           {permissions.canEditSettings && (
-            <Button onClick={handleSaveSettings} className="bg-blue-600 hover:bg-blue-700">
+            <Button onClick={handleSaveSettings} size="sm" className="bg-blue-600 hover:bg-blue-700">
               Save Changes
             </Button>
           )}
@@ -76,12 +76,12 @@ const Settings = ({ user }: SettingsProps) => {
       </div>
 
       <Tabs defaultValue="cameras" className="space-y-4">
-        <TabsList className="grid w-full grid-cols-5">
-          <TabsTrigger value="cameras">Cameras</TabsTrigger>
-          <TabsTrigger value="sensors">Sensors</TabsTrigger>
-          <TabsTrigger value="users">Users</TabsTrigger>
-          <TabsTrigger value="alerts">Alerts</TabsTrigger>
-          <TabsTrigger value="system">System</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-5 h-auto">
+          <TabsTrigger value="cameras" className="text-xs sm:text-sm">Cameras</TabsTrigger>
+          <TabsTrigger value="sensors" className="text-xs sm:text-sm">Sensors</TabsTrigger>
+          <TabsTrigger value="users" className="text-xs sm:text-sm">Users</TabsTrigger>
+          <TabsTrigger value="alerts" className="text-xs sm:text-sm">Alerts</TabsTrigger>
+          <TabsTrigger value="system" className="text-xs sm:text-sm">System</TabsTrigger>
         </TabsList>
 
         <TabsContent value="cameras">
