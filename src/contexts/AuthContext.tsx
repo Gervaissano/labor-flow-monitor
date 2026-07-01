@@ -27,8 +27,12 @@ export const useAuth = () => {
 };
 
 async function fetchUserRole(userId: string): Promise<'admin' | 'supervisor' | 'viewer'> {
-  const { data } = await supabase.rpc('get_user_role', { _user_id: userId });
-  return (data as 'admin' | 'supervisor' | 'viewer') || 'viewer';
+  const { data } = await supabase
+    .from('user_roles')
+    .select('role')
+    .eq('user_id', userId)
+    .maybeSingle();
+  return (data?.role as 'admin' | 'supervisor' | 'viewer') || 'viewer';
 }
 
 async function fetchProfile(userId: string) {
