@@ -288,7 +288,7 @@ const Dashboard = ({ user }: DashboardProps) => {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               {cameras.map((camera) => (
                 <div key={camera.id} className="border rounded-lg p-3">
                   <div className="aspect-video bg-gray-900 rounded mb-2 flex items-center justify-center relative">
