@@ -53,7 +53,7 @@ const getRoleBadgeColor = (role: string) => {
 };
 
 interface NavListProps {
-  items: { id: string; label: string; icon: React.ComponentType<{ size?: number }> }[];
+  items: { id: string; label: string; icon: LucideIcon }[];
   currentView: string;
   onSelect: (id: string) => void;
   isCollapsed?: boolean;
