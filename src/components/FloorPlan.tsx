@@ -123,26 +123,27 @@ const FloorPlan = ({ user }: FloorPlanProps) => {
   };
 
   return (
-    <div className="p-6 space-y-6 bg-gray-50 min-h-screen">
-      <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold text-gray-900">Floor Plan Editor</h1>
-        <div className="flex gap-2">
+    <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Floor Plan Editor</h1>
+        <div className="flex flex-wrap gap-2">
           {permissions.canEditFloorPlan && (
             <>
-              <Button onClick={uploadFloorPlan} variant="outline">
-                <Upload size={16} className="mr-2" />
-                Upload Plan
+              <Button onClick={uploadFloorPlan} size="sm" variant="outline">
+                <Upload size={16} className="mr-1 sm:mr-2" />
+                Upload
               </Button>
-              <Button 
-                onClick={() => setIsEditMode(!isEditMode)} 
+              <Button
+                onClick={() => setIsEditMode(!isEditMode)}
+                size="sm"
                 variant={isEditMode ? "default" : "outline"}
               >
-                <Edit size={16} className="mr-2" />
-                {isEditMode ? "Exit Edit" : "Edit Mode"}
+                <Edit size={16} className="mr-1 sm:mr-2" />
+                {isEditMode ? "Exit Edit" : "Edit"}
               </Button>
-              <Button onClick={saveFloorPlan} className="bg-blue-600 hover:bg-blue-700">
-                <Save size={16} className="mr-2" />
-                Save Plan
+              <Button onClick={saveFloorPlan} size="sm" className="bg-blue-600 hover:bg-blue-700">
+                <Save size={16} className="mr-1 sm:mr-2" />
+                Save
               </Button>
             </>
           )}
