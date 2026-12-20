@@ -1,4 +1,5 @@
 import { useState } from "react";
+import BrandLogo from "@/components/BrandLogo";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
@@ -73,6 +74,8 @@ const NavList = ({ items, currentView, onSelect, isCollapsed }: NavListProps) =>
             isCollapsed && "justify-center px-2"
           )}
           onClick={() => onSelect(item.id)}
+          aria-label={item.label}
+          title={isCollapsed ? item.label : undefined}
         >
           <item.icon size={20} />
           {!isCollapsed && <span className="ml-3">{item.label}</span>}
@@ -121,12 +124,13 @@ const Sidebar = ({ currentView, onViewChange, user, permissions }: SidebarProps)
           collapsed ? "justify-center px-2" : "justify-start"
         )}
         onClick={user.logout}
+        aria-label="Logout"
       >
         <LogOut size={20} />
         {!collapsed && <span className="ml-3">Logout</span>}
       </Button>
       <div className={cn("text-xs text-gray-400 dark:text-gray-500", collapsed && "text-center")}>
-        {!collapsed ? "Labor Monitoring System" : "LMS"}
+        {!collapsed ? "Labor Flow Monitor" : "LFM"}
       </div>
     </div>
   );
@@ -134,7 +138,7 @@ const Sidebar = ({ currentView, onViewChange, user, permissions }: SidebarProps)
   return (
     <>
       {/* Mobile top bar */}
-      <div className="md:hidden fixed top-0 inset-x-0 z-40 h-14 flex items-center justify-between px-4 bg-slate-900 dark:bg-slate-950 text-white border-b border-slate-700 dark:border-slate-800">
+      <div className="lg:hidden fixed top-0 inset-x-0 z-40 h-14 flex items-center justify-between px-4 bg-slate-900 dark:bg-slate-950 text-white border-b border-slate-700 dark:border-slate-800">
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" className="text-white hover:bg-slate-700" aria-label="Open menu">
@@ -147,7 +151,8 @@ const Sidebar = ({ currentView, onViewChange, user, permissions }: SidebarProps)
             </VisuallyHidden>
             <div className="flex flex-col h-full">
               <div className="p-4 border-b border-slate-700 dark:border-slate-800">
-                <h1 className="text-xl font-bold text-blue-400 dark:text-blue-300">LaborWatch</h1>
+                <BrandLogo />
+                <p className="mt-2 text-xs text-gray-300">{user.role === "admin" ? "Admin Portal" : user.role === "supervisor" ? "Supervisor Portal" : "Viewer Portal"}</p>
               </div>
               <nav className="flex-1 p-4 overflow-y-auto">
                 <NavList items={menuItems} currentView={currentView} onSelect={handleMobileSelect} />
@@ -156,31 +161,33 @@ const Sidebar = ({ currentView, onViewChange, user, permissions }: SidebarProps)
             </div>
           </SheetContent>
         </Sheet>
-        <h1 className="text-lg font-bold text-blue-400 dark:text-blue-300">LaborWatch</h1>
+        <BrandLogo className="w-40" />
         <div className="w-9" />
       </div>
 
       {/* Desktop sidebar */}
       <div
         className={cn(
-          "hidden md:flex bg-slate-900 dark:bg-slate-950 text-white transition-all duration-300 flex-col border-r border-slate-700 dark:border-slate-800 shrink-0",
+          "hidden lg:flex sticky top-0 h-dvh bg-slate-900 dark:bg-slate-950 text-white transition-all duration-300 flex-col border-r border-slate-700 dark:border-slate-800 shrink-0",
           isCollapsed ? "w-16" : "w-64"
         )}
       >
-        <div className="p-4 border-b border-slate-700 dark:border-slate-800">
-          <div className="flex items-center justify-between">
-            {!isCollapsed && <h1 className="text-xl font-bold text-blue-400 dark:text-blue-300">LaborWatch</h1>}
+        <div className={cn("border-b border-slate-700 dark:border-slate-800", isCollapsed ? "p-2" : "p-4")}>
+          <div className={cn("flex items-center justify-between gap-2", isCollapsed && "flex-col")}>
+            <BrandLogo compact={isCollapsed} className={isCollapsed ? undefined : "w-40"} />
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setIsCollapsed(!isCollapsed)}
+              aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
               className="text-white hover:bg-slate-700 dark:hover:bg-slate-800"
             >
               {isCollapsed ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
             </Button>
           </div>
+          {!isCollapsed && <p className="mt-3 text-xs text-gray-300">{user.role === "admin" ? "Admin Portal" : user.role === "supervisor" ? "Supervisor Portal" : "Viewer Portal"}</p>}
         </div>
-        <nav className="flex-1 p-4">
+        <nav className={cn("flex-1 overflow-y-auto", isCollapsed ? "p-2" : "p-4")}>
           <NavList items={menuItems} currentView={currentView} onSelect={onViewChange} isCollapsed={isCollapsed} />
         </nav>
         <UserFooter collapsed={isCollapsed} />

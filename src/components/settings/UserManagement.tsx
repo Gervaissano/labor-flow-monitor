@@ -101,21 +101,22 @@ const UserManagement = ({ canManageUsers }: UserManagementProps) => {
       <CardContent>
         <div className="space-y-4">
           {users.map((user) => (
-            <div key={user.user_id} className="flex items-center justify-between p-4 border rounded-lg">
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center">
+            <div key={user.user_id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border rounded-lg">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 shrink-0 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center">
                   <span className="text-blue-600 dark:text-blue-400 font-medium">
                     {(user.display_name || user.email).split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
                   </span>
                 </div>
-                <div>
-                  <div className="font-medium dark:text-white">{user.display_name || 'No name'}</div>
-                  <div className="text-sm text-gray-500">{user.email}</div>
+                <div className="min-w-0">
+                  <div className="font-medium dark:text-white break-words">{user.display_name || 'No name'}</div>
+                  <div className="text-sm text-gray-500 break-all">{user.email}</div>
                 </div>
               </div>
               <div className="flex items-center gap-4">
                 {canManageUsers ? (
                   <select
+                    aria-label={`Role for ${user.email}`}
                     value={user.role}
                     onChange={(e) => handleChangeRole(user.user_id, e.target.value as any)}
                     className="px-2 py-1 border rounded text-sm dark:bg-gray-800 dark:text-white"

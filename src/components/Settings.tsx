@@ -76,7 +76,7 @@ const Settings = ({ user }: SettingsProps) => {
       </div>
 
       <Tabs defaultValue="cameras" className="space-y-4">
-        <TabsList className="grid w-full grid-cols-5 h-auto">
+        <TabsList className="grid w-full grid-cols-3 sm:grid-cols-5 h-auto gap-1">
           <TabsTrigger value="cameras" className="text-xs sm:text-sm">Cameras</TabsTrigger>
           <TabsTrigger value="sensors" className="text-xs sm:text-sm">Sensors</TabsTrigger>
           <TabsTrigger value="users" className="text-xs sm:text-sm">Users</TabsTrigger>

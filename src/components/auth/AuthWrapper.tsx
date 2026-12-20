@@ -6,7 +6,8 @@ import { Label } from '@/components/ui/label';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Eye, EyeOff, Shield, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import BrandLogo from '@/components/BrandLogo';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth, type AppUser } from '@/contexts/AuthContext';
 
@@ -80,7 +81,7 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <div className="flex flex-col items-center gap-4"><BrandLogo /><Loader2 className="h-8 w-8 animate-spin text-blue-600" /></div>
       </div>
     );
   }
@@ -94,14 +95,15 @@ const AuthWrapper = ({ children }: AuthWrapperProps) => {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
-            <Shield className="h-12 w-12 text-blue-600 dark:text-blue-400" />
+            <BrandLogo className="w-72" />
           </div>
           <CardTitle className="text-2xl font-bold">
             {isLogin ? 'Sign In' : 'Create Account'}
           </CardTitle>
           <p className="text-sm text-gray-600 dark:text-gray-400">
-            Access LaborWatch monitoring system
+            Access Labor Flow Monitor
           </p>
+          <p className="text-xs text-muted-foreground">Admins, supervisors, and viewers sign in here. Your account opens the portal for your role.</p>
         </CardHeader>
         <CardContent className="space-y-4">
           {isLogin ? (

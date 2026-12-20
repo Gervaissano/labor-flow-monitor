@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { MessageCircle, X, Send, Loader2, Volume2, VolumeX } from "lucide-react";
+import { X, Send, Loader2, Volume2, VolumeX } from "lucide-react";
+import BrandLogo from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -151,6 +152,7 @@ export default function Chatbot() {
       {/* Floating button */}
       <Button
         onClick={() => setOpen(!open)}
+        aria-label={open ? "Close AI assistant" : "Open AI assistant"}
         className={cn(
           "fixed z-50 rounded-full shadow-lg p-0",
           "bg-primary hover:bg-primary/90 text-primary-foreground",
@@ -159,7 +161,7 @@ export default function Chatbot() {
           viewport === "desktop" && "bottom-6 right-6 w-14 h-14"
         )}
       >
-        {open ? <X size={viewport === "phone" ? 18 : 22} /> : <MessageCircle size={viewport === "phone" ? 18 : 22} />}
+        {open ? <X size={viewport === "phone" ? 18 : 22} /> : <BrandLogo compact className="h-8 w-8 rounded-full" />}
       </Button>
 
       {/* Chat window */}
@@ -168,14 +170,14 @@ export default function Chatbot() {
           className={cn(
             "fixed z-50 flex flex-col bg-background shadow-2xl overflow-hidden border border-border",
             isFullscreen && "inset-0 rounded-none",
-            isTablet && "bottom-20 right-4 w-[340px] max-h-[480px] rounded-2xl",
-            !isFullscreen && !isTablet && "bottom-24 right-6 w-[380px] max-h-[520px] rounded-2xl"
+            isTablet && "bottom-20 right-4 w-[340px] max-w-[calc(100vw-2rem)] max-h-[min(480px,calc(100dvh-6rem))] rounded-2xl",
+            !isFullscreen && !isTablet && "bottom-24 right-6 w-[380px] max-h-[min(520px,calc(100dvh-7rem))] rounded-2xl"
           )}
         >
           {/* Header */}
           <div className="px-3 py-2.5 sm:px-4 sm:py-3 bg-primary text-primary-foreground font-semibold text-xs sm:text-sm flex items-center gap-2 shrink-0">
-            <MessageCircle size={16} />
-            <span className="flex-1 truncate">LaborWatch AI</span>
+            <BrandLogo compact className="h-7 w-7" />
+            <span className="flex-1 truncate">Labor Flow AI</span>
             <Button
               variant="ghost"
               size="icon"
@@ -194,6 +196,7 @@ export default function Chatbot() {
                 size="icon"
                 className="h-7 w-7 text-primary-foreground hover:bg-primary-foreground/20"
                 onClick={() => setOpen(false)}
+                aria-label="Close chat"
               >
                 <X size={14} />
               </Button>
@@ -253,6 +256,7 @@ export default function Chatbot() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Type a message…"
+              aria-label="Message the AI assistant"
               className="flex-1 bg-muted rounded-lg px-3 py-2 text-xs sm:text-sm outline-none text-foreground placeholder:text-muted-foreground min-w-0"
               disabled={loading}
               autoComplete="off"
